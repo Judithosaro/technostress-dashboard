@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Clear All Responses — Technostress Dashboard{% endblock %}
+{% block body %}
+<div class="dash-header">
+  <div>
+    <p class="dash-title">Clear All Responses</p>
+    <p class="dash-sub">{{ count }} response(s) currently stored</p>
+  </div>
+  <a href="{{ url_for('dashboard') }}" class="logout-link">← Back to dashboard</a>
+</div>
+
+<div class="dash-wrap" style="max-width:560px;">
+  <div class="card">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">{{ messages[0] }}</div>
+      {% endif %}
+    {% endwith %}
+
+    <p style="font-size:14px; color:var(--ink-soft); margin:0 0 20px;">
+      This permanently deletes every response currently stored in the local
+      dashboard database. It does <strong>not</strong> touch your Google
+      Form or Google Sheet — your original responses stay safe there. Use
+      this if a sync created duplicates and you want a clean slate before
+      re-importing.
+    </p>
+
+    <form method="POST">
+      <div class="field">
+        <label class="field-label" for="confirm">Type DELETE to confirm</label>
+        <input type="text" id="confirm" name="confirm" placeholder="DELETE" required>
+      </div>
+      <button type="submit" class="btn btn-block" style="background:var(--danger);">
+        Clear All {{ count }} Response(s)
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

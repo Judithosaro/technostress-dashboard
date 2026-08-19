@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Match Columns — Technostress Dashboard{% endblock %}
+{% block body %}
+<div class="dash-header">
+  <div>
+    <p class="dash-title">Match Your Columns</p>
+    <p class="dash-sub">{{ row_count }} row(s) found · match each field to a column from your file, or leave blank to skip</p>
+  </div>
+  <a href="{{ url_for('admin_import') }}" class="logout-link">← Start over</a>
+</div>
+
+<div class="dash-wrap" style="max-width:760px;">
+  <form method="POST" action="{{ url_for('admin_import_confirm') }}">
+    <input type="hidden" name="token" value="{{ token }}">
+
+    <div class="card">
+      <h2 class="section-title" style="margin-bottom:16px;">Field mapping</h2>
+
+      <table style="width:100%; border-collapse:collapse;">
+        <thead>
+          <tr style="text-align:left; border-bottom:1px solid var(--border);">
+            <th style="padding:8px 8px 8px 0; font-size:12.5px; color:var(--ink-soft); font-weight:600;">Dashboard field</th>
+            <th style="padding:8px 0; font-size:12.5px; color:var(--ink-soft); font-weight:600;">Your CSV column</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border); background:var(--teal-tint);">
+            <td style="padding:8px 8px 8px 0; font-size:13.5px;">
+              Timestamp / unique row ID <span style="color:var(--ink-soft); font-weight:400;">(recommended — prevents duplicate imports)</span>
+            </td>
+            <td style="padding:8px 0;">
+              <select name="map_timestamp" style="font-size:13px; padding:6px 8px;">
+                <option value="">— Skip —</option>
+                {% for h in headers %}
+                <option value="{{ h }}" {% if suggestions.get('timestamp') == h or h == 'Timestamp' %}selected{% endif %}>{{ h }}</option>
+                {% endfor %}
+              </select>
+            </td>
+          </tr>
+          {% for key, label, exact in fields %}
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:8px 8px 8px 0; font-size:13.5px;">{{ label }}</td>
+            <td style="padding:8px 0;">
+              <select name="map_{{ key }}" style="font-size:13px; padding:6px 8px;">
+                <option value="">— Skip —</option>
+                {% for h in headers %}
+                <option value="{{ h }}" {% if suggestions.get(key) == h %}selected{% endif %}>{{ h }}</option>
+                {% endfor %}
+              </select>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-block">Import {{ row_count }} Response(s)</button>
+      <p class="hint">Likert columns accept numbers (1–5) or text like "Strongly Agree" / "Agree" — both are converted automatically.</p>
+    </div>
+  </form>
+</div>
+{% endblock %}

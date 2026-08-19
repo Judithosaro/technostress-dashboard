@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Technostress Study{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+{% endblock %}
+{% block body %}
+
+<div class="dash-header">
+  <div>
+    <p class="dash-eyebrow">University of Benin · Final Year Research · Admin Only</p>
+    <p class="dash-title">Technostress Analytics Report</p>
+    <p class="dash-sub">Signed in as {{ username }} · Generated on load</p>
+  </div>
+  <div style="display:flex; align-items:center; gap:18px;">
+    {% if sheet_connected %}
+    <form method="POST" action="{{ url_for('admin_sync') }}" style="margin:0;">
+      <button type="submit" class="logout-link" style="background:none; border:none; color:var(--amber); font-weight:600; cursor:pointer; font-family:var(--font-body); font-size:13px; padding:0;">⟳ Sync Now</button>
+    </form>
+    {% else %}
+    <a href="{{ url_for('admin_sync_setup') }}" class="logout-link" style="color:var(--amber); font-weight:600;">🔗 Connect Google Sheet</a>
+    {% endif %}
+    <a href="{{ url_for('admin_import') }}" class="logout-link" style="color:var(--amber); font-weight:600;">↑ Import CSV</a>
+    <a href="{{ url_for('analysis') }}" class="logout-link" style="color:var(--amber); font-weight:600;">📊 Analysis</a>
+    <a href="{{ url_for('admin_reset_data') }}" class="logout-link">Clear data</a>
+    <a href="{{ url_for('admin_logout') }}" class="logout-link">Log out →</a>
+  </div>
+</div>
+
+<div class="dash-wrap">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash" style="max-width:1080px; margin:0 auto 20px;">{{ messages[0] }}</div>
+    {% endif %}
+  {% endwith %}
+
+  <div id="empty" class="empty-note" style="display:none;">
+    No responses yet. {% if sheet_connected %}Click "Sync Now" above{% else %}Connect your Google Sheet or import a CSV using the buttons above{% endif %}, or wait for students to submit the survey.
+  </div>
+
+  <div id="dash-content">
+
+    <p class="report-section-label">1 · Overview</p>
+    <div class="stat-grid" id="stat-grid"></div>
+
+    <p class="report-section-label">2 · Technostress Profile</p>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Dimension Profile (Radar)</h3>
+        <canvas id="radarChart" height="260"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Average Score by Dimension</h3>
+        <canvas id="dimensionChart" height="260"></canvas>
+      </div>
+    </div>
+
+    <p class="report-section-label">3 · Key Findings</p>
+    <div class="chart-card" style="margin-bottom:18px;">
+      <h3>Top Stress Drivers</h3>
+      <p class="report-note">The individual survey statements with the highest average agreement — these are the specific issues, not just categories, driving technostress in this sample.</p>
+      <ol id="driver-list" class="driver-list"></ol>
+    </div>
+
+    <div class="chart-card recommend-card" style="margin-bottom:18px;">
+      <h3>Recommendations</h3>
+      <p class="report-note" id="recommend-intro"></p>
+      <ul id="recommend-list" class="recommend-list"></ul>
+    </div>
+
+    <p class="report-section-label">4 · Respondent Demographics</p>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Overall Stress Distribution</h3>
+        <canvas id="stressChart" height="220"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Responses by Level of Study</h3>
+        <canvas id="levelChart" height="200"></canvas>
+      </div>
+      <div class="chart-card full">
+        <h3>Daily Device Usage</h3>
+        <canvas id="deviceChart" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TEAL = '#4B2E83';
+const TEAL_TINT = '#9C82C2';
+const AMBER = '#C9A227';
+const GREEN = '#1F7A3D';
+const SLATE = '#55666B';
+const PALETTE = ['#4B2E83', '#7A56AD', '#C9A227', '#1F7A3D', '#9C82C2', '#8A97A8'];
+
+Promise.all([
+  fetch("{{ url_for('api_summary') }}").then(r => r.json()),
+  fetch("{{ url_for('api_insights') }}").then(r => r.json())
+]).then(([data, insights]) => {
+    if (data.total_responses === 0) {
+      document.getElementById('empty').style.display = 'block';
+      document.getElementById('dash-content').style.display = 'none';
+      return;
+    }
+
+    // Stat cards
+    const statGrid = document.getElementById('stat-grid');
+    const stats = [
+      { label: 'Total Responses', value: data.total_responses },
+      { label: 'Avg. Overall Stress (1–5)', value: data.overall_stress_avg },
+    ];
+    Object.values(data.dimension_averages).forEach(d => {
+      stats.push({ label: d.label, value: d.average });
+    });
+    statGrid.innerHTML = stats.map(s => `
+      <div class="stat-card">
+        <div class="num">${s.value}</div>
+        <div class="label">${s.label}</div>
+      </div>
+    `).join('');
+
+    const dimLabels = Object.values(data.dimension_averages).map(d => d.label);
+    const dimValues = Object.values(data.dimension_averages).map(d => d.average);
+
+    // Radar chart — overall technostress profile
+    new Chart(document.getElementById('radarChart'), {
+      type: 'radar',
+      data: {
+        labels: dimLabels,
+        datasets: [{
+          label: 'Average score',
+          data: dimValues,
+          backgroundColor: 'rgba(75, 46, 131, 0.18)',
+          borderColor: TEAL,
+          borderWidth: 2,
+          pointBackgroundColor: TEAL,
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          r: {
+            min: 0, max: 5, ticks: { stepSize: 1, backdropColor: 'transparent' },
+            pointLabels: { font: { size: 11 } },
+            grid: { color: '#E2DCEE' }
+          }
+        }
+      }
+    });
+
+    // Dimension bar chart
+    new Chart(document.getElementById('dimensionChart'), {
+      type: 'bar',
+      data: {
+        labels: dimLabels,
+        datasets: [{ data: dimValues, backgroundColor: TEAL, borderRadius: 4, maxBarThickness: 42 }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { min: 0, max: 5, ticks: { stepSize: 1 } } }
+      }
+    });
+
+    // Stress distribution
+    const stressLabels = ['Not at all','A little','Moderately','A lot','Extremely'];
+    const stressValues = [1,2,3,4,5].map(i => data.stress_distribution[i] || 0);
+    new Chart(document.getElementById('stressChart'), {
+      type: 'doughnut',
+      data: {
+        labels: stressLabels,
+        datasets: [{ data: stressValues, backgroundColor: PALETTE }]
+      },
+      options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+    });
+
+    // Level of study
+    const levelLabels = Object.keys(data.level_counts);
+    const levelValues = Object.values(data.level_counts);
+    new Chart(document.getElementById('levelChart'), {
+      type: 'bar',
+      data: { labels: levelLabels, datasets: [{ data: levelValues, backgroundColor: TEAL_TINT, borderRadius: 4, maxBarThickness: 36 }] },
+      options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+
+    // Device usage
+    const deviceLabels = Object.keys(data.device_counts);
+    const deviceValues = Object.values(data.device_counts);
+    new Chart(document.getElementById('deviceChart'), {
+      type: 'bar',
+      data: { labels: deviceLabels, datasets: [{ data: deviceValues, backgroundColor: AMBER, borderRadius: 4, maxBarThickness: 32 }] },
+      options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+
+    // Top stress drivers
+    const driverList = document.getElementById('driver-list');
+    driverList.innerHTML = insights.top_drivers.map(d => `
+      <li>
+        <div class="driver-score">${d.average}</div>
+        <div>
+          <div class="driver-dim">${d.dimension}</div>
+          <div class="driver-statement">${d.statement}</div>
+        </div>
+      </li>
+    `).join('');
+
+    // Recommendations
+    const recIntro = document.getElementById('recommend-intro');
+    const recList = document.getElementById('recommend-list');
+    if (insights.recommendation_source) {
+      recIntro.textContent = `Based on ${insights.recommendation_source} being the dominant source of stress, the following actions are suggested:`;
+      recList.innerHTML = insights.recommendations.map(r => `<li>${r}</li>`).join('');
+    }
+  });
+</script>
+{% endblock %}

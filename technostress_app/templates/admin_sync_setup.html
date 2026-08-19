@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Connect Google Sheet — Technostress Dashboard{% endblock %}
+{% block body %}
+<div class="dash-header">
+  <div>
+    <p class="dash-title">Connect Your Google Sheet</p>
+    <p class="dash-sub">Sync responses with one click instead of exporting a CSV every time</p>
+  </div>
+  <a href="{{ url_for('dashboard') }}" class="logout-link">← Back to dashboard</a>
+</div>
+
+<div class="dash-wrap" style="max-width:640px;">
+  <div class="card">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">{{ messages[0] }}</div>
+      {% endif %}
+    {% endwith %}
+
+    <h2 class="section-title" style="margin-bottom:14px;">1. Publish your sheet to the web</h2>
+    <p class="section-sub" style="margin-left:0;">
+      Open the Google Sheet linked to your Form's Responses tab. Go to
+      <strong>File → Share → Publish to web</strong>. In the dialog, set the
+      first dropdown to your responses sheet (usually "Form Responses 1")
+      and the second dropdown to <strong>Comma-separated values (.csv)</strong>,
+      then click <strong>Publish</strong> and confirm.
+    </p>
+    <p class="section-sub" style="margin-left:0;">
+      Note: this makes the sheet viewable by anyone with the link (not
+      editable). Since your survey is anonymous, that's usually fine — but
+      worth knowing before you publish.
+    </p>
+
+    <h2 class="section-title" style="margin-bottom:14px; margin-top:24px;">2. Paste the link it gives you</h2>
+    <form method="POST">
+      <div class="field">
+        <input type="text" name="sheet_url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+               value="{{ existing_url or '' }}" required>
+      </div>
+      <button type="submit" class="btn btn-block">Connect</button>
+    </form>
+    <p class="hint">
+      You'll match your columns once, then future syncs are a single click
+      from the dashboard.
+    </p>
+  </div>
+</div>
+{% endblock %}

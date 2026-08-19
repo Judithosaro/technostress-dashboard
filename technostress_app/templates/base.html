@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Technostress Study — UNIBEN{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<img src="{{ url_for('static', filename='img/uniben-logo.png') }}" alt="" class="site-watermark-img" aria-hidden="true" onerror="this.style.display='none'">
+<div class="site-topbar">
+  <img src="{{ url_for('static', filename='img/uniben-logo.png') }}" alt="University of Benin logo" class="site-topbar-logo" onerror="this.style.display='none'">
+  <span class="site-topbar-text">University of Benin &middot; Technostress Study</span>
+</div>
+{% block body %}{% endblock %}
+</body>
+</html>

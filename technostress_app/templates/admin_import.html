@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Import Responses — Technostress Dashboard{% endblock %}
+{% block body %}
+<div class="dash-header">
+  <div>
+    <p class="dash-title">Import Google Form Responses</p>
+    <p class="dash-sub">Bring your Google Sheet responses into the local dashboard</p>
+  </div>
+  <a href="{{ url_for('dashboard') }}" class="logout-link">← Back to dashboard</a>
+</div>
+
+<div class="dash-wrap" style="max-width:640px;">
+  <div class="card">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">{{ messages[0] }}</div>
+      {% endif %}
+    {% endwith %}
+
+    <h2 class="section-title" style="margin-bottom:14px;">1. Export your Google Sheet</h2>
+    <p class="section-sub" style="margin-left:0;">
+      Open the Google Sheet linked to your Form (Responses tab → the green
+      spreadsheet icon), then go to <strong>File → Download → Comma Separated
+      Values (.csv)</strong>.
+    </p>
+
+    <h2 class="section-title" style="margin-bottom:14px; margin-top:24px;">2. Upload it here</h2>
+    <form method="POST" enctype="multipart/form-data">
+      <div class="field">
+        <input type="file" name="csv_file" accept=".csv" required>
+      </div>
+      <button type="submit" class="btn btn-block">Upload &amp; Continue</button>
+    </form>
+    <p class="hint">
+      Next you'll match each column in your file to a field in the dashboard
+      (e.g. "What is your gender?" → Gender). Nothing is saved until you
+      confirm the mapping.
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+Put your UNIBEN logo file here, named exactly:
+
+    uniben-logo.png
+
+(PNG with a transparent background looks best, but any image works.)
+
+Where to get the real logo:
+- Easiest: check your school portal, faculty handbook, or your project
+  supervisor's letterhead — these usually have the official crest.
+- Or ask a course rep / your department secretary if there's an official
+  logo file circulated for student use (many departments have one for
+  assignment cover pages).
+- If you already have the UNIBEN logo saved anywhere on your laptop from
+  a past assignment, that works too.
+
+Once the file is here, refresh your browser — the logo will appear above
+the title on your homepage automatically. If it doesn't show up, double
+check the filename matches exactly (including "uniben-logo.png", all
+lowercase).

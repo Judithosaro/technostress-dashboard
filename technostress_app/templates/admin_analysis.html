@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Analysis — Technostress Dashboard{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+{% endblock %}
+{% block body %}
+
+<div class="dash-header">
+  <div>
+    <p class="dash-title">Major Source of Technostress</p>
+    <p class="dash-sub">Analysis of which techno-stress dimension affects students most</p>
+  </div>
+  <div style="display:flex; align-items:center; gap:18px;">
+    <a href="{{ url_for('dashboard') }}" class="logout-link" style="color:var(--amber); font-weight:600;">← Back to Dashboard</a>
+    <a href="{{ url_for('admin_logout') }}" class="logout-link">Log out →</a>
+  </div>
+</div>
+
+<div class="dash-wrap">
+  <div id="anEmptyNote" class="empty-note" style="display:none;">Not enough responses yet to run this analysis.</div>
+
+  <div id="anContent" style="display:none;">
+    <div class="chart-card" style="margin-bottom:18px;">
+      <h3>Key Finding</h3>
+      <p id="anFinding" class="an-finding"></p>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card full">
+        <h3>All Dimensions Ranked (0&ndash;5 average)</h3>
+        <div style="position:relative; height:260px;">
+          <canvas id="anRankChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3 id="anLevelTitle">Top Issue, by Level</h3>
+        <div style="position:relative; height:230px;">
+          <canvas id="anLevelChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3 id="anDeviceTitle">Top Issue, by Daily Device Usage</h3>
+        <div style="position:relative; height:230px;">
+          <canvas id="anDeviceChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(async function () {
+  const PALETTE = ['#6B3FA0', '#D4A017', '#2E8B6F', '#C1592B', '#9C4F96', '#3E6B8A'];
+  const res = await fetch("{{ url_for('api_analysis') }}");
+  const data = await res.json();
+
+  if (!data.total_responses || !data.ranked || !data.ranked.some(d => d.average)) {
+    document.getElementById('anEmptyNote').style.display = 'block';
+    return;
+  }
+  document.getElementById('anContent').style.display = 'block';
+
+  const top = data.top_dimension;
+  const shortName = top.label.replace('Techno-', '');
+  document.getElementById('anFinding').innerHTML =
+    `<strong>${shortName}</strong> is the leading source of technostress among respondents, ` +
+    `averaging <strong>${top.average} / 5</strong> across ${top.n} response${top.n === 1 ? '' : 's'} ` +
+    `(${data.total_responses} total submissions). The charts below break this issue down by ` +
+    `student level and daily device usage.`;
+
+  document.getElementById('anLevelTitle').textContent = `"${shortName}" Score, by Level`;
+  document.getElementById('anDeviceTitle').textContent = `"${shortName}" Score, by Daily Device Usage`;
+
+  // Ranked bar chart — all five dimensions, highest highlighted
+  new Chart(document.getElementById('anRankChart'), {
+    type: 'bar',
+    data: {
+      labels: data.ranked.map(d => d.label.replace('Techno-', '')),
+      datasets: [{
+        data: data.ranked.map(d => d.average),
+        backgroundColor: data.ranked.map((d, i) => i === 0 ? '#6B3FA0' : '#B99FDE'),
+        borderRadius: 6,
+        maxBarThickness: 40,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { min: 0, max: 5, ticks: { stepSize: 1 }, grid: { color: '#EEE6F7' } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+
+  function makeBreakdownChart(canvasId, obj) {
+    const labels = Object.keys(obj);
+    const values = Object.values(obj);
+    if (!labels.length) return;
+    new Chart(document.getElementById(canvasId), {
+      type: 'doughnut',
+      data: {
+        labels,
+        datasets: [{
+          data: values,
+          backgroundColor: labels.map((_, i) => PALETTE[i % PALETTE.length]),
+          borderColor: '#fff',
+          borderWidth: 2,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+      }
+    });
+  }
+
+  makeBreakdownChart('anLevelChart', data.breakdown_by_level);
+  makeBreakdownChart('anDeviceChart', data.breakdown_by_device);
+})();
+</script>
+{% endblock %}

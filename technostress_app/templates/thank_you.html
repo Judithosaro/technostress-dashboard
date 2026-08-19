@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Thank You — Technostress Survey{% endblock %}
+{% block body %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<div class="center-screen ty-screen">
+  <div class="card ty-card">
+    <div class="icon">✓</div>
+    <h1 class="login-title" style="font-size:22px;">
+      Thank you for participating
+    </h1>
+    <p style="color:var(--ink-soft); font-size:14.5px; margin:0 0 22px;">
+      Your response has been recorded and will contribute to research on how
+      technology affects student wellbeing at the University of Benin.
+    </p>
+
+    <div class="ty-chart-wrap">
+      <h3 class="ty-chart-title">Which tech-stress issue affects students most?</h3>
+      <p id="tyChartNote" class="ty-chart-note">Loading results so far&hellip;</p>
+      <div style="position:relative; height:230px;">
+        <canvas id="tyIssueChart"></canvas>
+      </div>
+    </div>
+
+    <a href="{{ url_for('questionnaire') }}" class="btn" style="margin-top:18px;">Back to Survey</a>
+  </div>
+</div>
+
+<script>
+(async function () {
+  const PALETTE = ['#6B3FA0', '#D4A017', '#2E8B6F', '#C1592B', '#9C4F96'];
+  const note = document.getElementById('tyChartNote');
+  try {
+    const res = await fetch("{{ url_for('api_public_summary') }}");
+    const data = await res.json();
+    const entries = Object.values(data.dimension_averages || {});
+
+    if (!data.total_responses || entries.every(e => !e.average)) {
+      note.textContent = "Not enough responses yet to show a breakdown — check back soon.";
+      return;
+    }
+
+    const sorted = [...entries].sort((a, b) => b.average - a.average);
+    const top = sorted[0];
+    note.textContent = `So far, "${top.label.replace('Techno-', '')}" is the most affected issue, based on ${data.total_responses} response${data.total_responses === 1 ? '' : 's'}.`;
+
+    const labels = entries.map(e => e.label.replace('Techno-', ''));
+    const values = entries.map(e => e.average);
+    const maxVal = Math.max(...values);
+    const colors = values.map(v => v === maxVal ? PALETTE[0] : PALETTE[(entries.findIndex(e2 => e2.average === v) % PALETTE.length + 1) % PALETTE.length]);
+
+    new Chart(document.getElementById('tyIssueChart'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          data: values,
+          backgroundColor: labels.map((l, i) => values[i] === maxVal ? '#6B3FA0' : '#B99FDE'),
+          borderRadius: 6,
+          maxBarThickness: 36,
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { min: 0, max: 5, ticks: { stepSize: 1 }, grid: { color: '#EEE6F7' } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+  } catch (e) {
+    note.textContent = "Couldn't load results right now.";
+  }
+})();
+</script>
+{% endblock %}

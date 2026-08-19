@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — Technostress Dashboard{% endblock %}
+{% block body %}
+<div class="center-screen login-screen">
+  <div class="card narrow-card login-card">
+    <img src="{{ url_for('static', filename='img/uniben-logo.png') }}" alt="University of Benin logo" class="login-logo" onerror="this.style.display='none'">
+    <h1 class="login-title">
+      Admin Login
+    </h1>
+    <p class="login-sub">
+      Sign in to view survey results and analytics.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">{{ messages[0] }}</div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" style="text-align:left;">
+      <div class="field">
+        <label class="field-label" for="username">Username</label>
+        <input type="text" id="username" name="username" required autofocus>
+      </div>
+      <div class="field">
+        <label class="field-label" for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+      <button type="submit" class="btn btn-block">Log In</button>
+    </form>
+    <p class="hint">Default: admin / admin123 — change this in app.py before deploying.</p>
+  </div>
+</div>
+{% endblock %}

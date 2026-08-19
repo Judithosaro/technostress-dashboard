@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Welcome — Technostress Study{% endblock %}
+{% block body %}
+<div class="wrap" style="max-width:680px;">
+
+  <div class="masthead">
+    <div class="eyebrow">University of Benin · Final Year Research</div>
+    <h1>Technology &amp; Student Wellbeing Survey</h1>
+    <p>Evaluating the Effect of Technological Advancement on Technostress Among Students</p>
+  </div>
+
+  <!-- Icon strip representing the 5 technostress dimensions -->
+  <div class="icon-strip">
+    <div class="icon-item">
+      <svg viewBox="0 0 48 48" class="welcome-icon"><rect x="8" y="10" width="32" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M4 34h40l-3 4H7z" fill="currentColor" opacity="0.15"/><path d="M4 34h40l-3 4H7z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 16h8M16 21h16M16 26h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Overload</span>
+    </div>
+    <div class="icon-item">
+      <svg viewBox="0 0 48 48" class="welcome-icon"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M24 15v9l6 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8l3 3M40 8l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Invasion</span>
+    </div>
+    <div class="icon-item">
+      <svg viewBox="0 0 48 48" class="welcome-icon"><path d="M24 8a10 10 0 0 1 6 18c-1.4 1-2 2-2 4v1h-8v-1c0-2-.6-3-2-4A10 10 0 0 1 24 8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 35h8M21 39h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span>Complexity</span>
+    </div>
+    <div class="icon-item">
+      <svg viewBox="0 0 48 48" class="welcome-icon"><path d="M24 6 8 12v10c0 10 7 17 16 20 9-3 16-10 16-20V12Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 24l4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Insecurity</span>
+    </div>
+    <div class="icon-item">
+      <svg viewBox="0 0 48 48" class="welcome-icon"><path d="M40 24a16 16 0 1 1-4.7-11.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M40 8v9h-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Uncertainty</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title" style="margin-bottom:14px;">Before you start</h2>
+
+    <p style="font-size:14.5px; line-height:1.7; color:var(--ink); margin:0 0 14px;">
+      Technology has changed how we study, communicate, and get work done —
+      laptops, phones, school portals, group chats, and endless
+      notifications are now part of everyday academic life. But that same
+      technology can also become a source of pressure: the feeling of
+      being overloaded, always "on," or left behind when things change too
+      fast.
+    </p>
+
+    <p style="font-size:14.5px; line-height:1.7; color:var(--ink); margin:0 0 14px;">
+      This is called <strong>technostress</strong> — stress caused by how
+      we use and depend on technology. This survey looks at how
+      technostress shows up among students at the University of Benin,
+      across the five areas shown above.
+    </p>
+
+    <p style="font-size:14.5px; line-height:1.7; color:var(--ink); margin:0 0 20px;">
+      Your answers are anonymous and will only be used for this academic
+      research. It takes about 5 minutes.
+    </p>
+
+    <a href="{{ url_for('questionnaire') }}" class="btn btn-block">Start Survey</a>
+  </div>
+
+  <div class="encourage-box">
+    <svg viewBox="0 0 48 48" class="encourage-icon"><path d="M24 40S8 30 8 18a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 12-16 22-16 22Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+    <p style="margin:0 0 6px; font-family:var(--font-display); font-weight:600; color:var(--teal-dark); font-size:14.5px;">
+      A quick word before you go in
+    </p>
+    <p style="margin:0; font-size:13.5px; line-height:1.65; color:var(--ink-soft);">
+      Just be real with your answers — there's no right or wrong way to
+      feel about this. What you share here doesn't just sit unused
+      somewhere; it actually helps us understand what students are going
+      through, so things can get better for you and for the students
+      coming after you. Thanks for giving a few minutes to this.
+    </p>
+  </div>
+
+</div>
+{% endblock %}
